@@ -68,7 +68,7 @@
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border-neutral);
       margin-bottom: 8px;
-      min-height: 36px;
+      min-height: 40px;
     }
 
     .brand {
@@ -95,20 +95,27 @@
       color: var(--accent);
     }
 
-    /* Reset button (progressive disclosure) */
+    /* Reset button (~36px tap target, progressive disclosure) */
     .reset-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
       background: var(--bg-kpi-primary);
       color: var(--accent);
-      border: 1px solid #E5CEDB;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 11.5px;
+      border: 1px solid #D8B6C8;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, opacity 0.15s;
+    }
+
+    .reset-btn .reset-icon {
+      font-size: 14px;
+      line-height: 1;
     }
 
     .reset-btn:hover {
@@ -119,10 +126,11 @@
       display: none !important;
     }
 
-    /* Context hint row under header */
+    /* Context hint row under header (Bold per Power BI Card behavior) */
     .period-hint-bar {
-      font-size: 11px;
-      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
       margin-bottom: 10px;
       line-height: 1.3;
       white-space: nowrap;
@@ -134,11 +142,12 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      min-height: 36px;
       background: var(--bg-kpi-primary);
       color: var(--accent);
-      border: 1px solid #E5CEDB;
+      border: 1px solid #D8B6C8;
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -202,7 +211,7 @@
       border-color: var(--accent);
     }
 
-    /* Custom Entity Dropdown (supports bold "Уся група") */
+    /* Custom Entity Dropdown (full bold "Уся група <NAME> (<N>)") */
     .custom-dropdown {
       position: relative;
       width: 100%;
@@ -244,8 +253,8 @@
       position: absolute;
       top: calc(100% + 4px);
       right: 0;
-      width: 240px;
-      max-height: 310px;
+      width: 248px;
+      max-height: 320px;
       overflow-y: auto;
       background: #FFFFFF;
       border: 1px solid #D6D8DC;
@@ -296,15 +305,12 @@
 
     .dd-option.dd-group-all {
       padding-left: 10px;
+      font-weight: 700;
     }
 
     .dd-option.dd-venue {
       padding-left: 18px;
       font-size: 11.5px;
-    }
-
-    .dd-option strong {
-      font-weight: 700;
     }
 
     .date-range-row {
@@ -381,6 +387,7 @@
       font-weight: 700;
       color: var(--accent);
       letter-spacing: 0.01em;
+      white-space: nowrap;
     }
 
     .kpi-primary-value {
@@ -550,7 +557,7 @@
       border-radius: 4px;
     }
 
-    /* Table */
+    /* Table / Matrix */
     .table-wrap {
       overflow-x: auto;
     }
@@ -582,6 +589,16 @@
       white-space: nowrap;
     }
 
+    tr.group-row {
+      background: #FAF6F9;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tr.group-row:hover {
+      background: var(--accent-soft);
+    }
+
     tr.venue-row {
       cursor: pointer;
       transition: background 0.12s;
@@ -591,18 +608,38 @@
       background: var(--bg-kpi-primary);
     }
 
+    tr.venue-row td:first-child {
+      padding-left: 16px;
+    }
+
+    .expand-caret {
+      display: inline-block;
+      width: 12px;
+      font-size: 9.5px;
+      color: var(--accent);
+      margin-right: 3px;
+    }
+
     .tbl-name {
       font-weight: 600;
       color: var(--text-main);
       max-width: 118px;
       overflow: hidden;
       text-overflow: ellipsis;
-      display: block;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .group-row .tbl-name {
+      font-weight: 700;
+      color: var(--accent);
     }
 
     .tbl-group {
       font-size: 9.5px;
       color: var(--text-muted);
+      display: block;
+      padding-left: 15px;
     }
 
     .tbl-delta-pos {
@@ -667,11 +704,14 @@
             <div class="brand-dot"></div>
             <div class="brand-title">LF <span>analytics</span></div>
           </div>
-          <button id="resetBtn" class="reset-btn hidden" type="button" title="Скинути до Сьогодні · Усі заклади (34)">↺ Скинути</button>
+          <button id="resetBtn" class="reset-btn hidden" type="button" title="Скинути до Сьогодні · Усі заклади (34)">
+            <span class="reset-icon">↺</span>
+            <span>Скинути</span>
+          </button>
         </div>
 
         <!-- Context hint bar under header -->
-        <div id="periodHintBar" class="period-hint-bar">Обрано · Сьогодні · 30.12.2026 · Ср</div>
+        <div id="periodHintBar" class="period-hint-bar">Обрано · Сьогодні · 31.12.2026 · Чт</div>
 
         <!-- Filters -->
         <div class="filters-grid">
@@ -702,7 +742,7 @@
           </div>
           <div>
             <label for="dateTo" style="display:block;font-size:10px;color:#6C757D;margin-bottom:3px;">По</label>
-            <input type="date" id="dateTo" class="date-input" value="2026-12-30" />
+            <input type="date" id="dateTo" class="date-input" value="2026-12-31" />
           </div>
         </div>
 
@@ -728,7 +768,7 @@
           </div>
           <div class="kpi-secondary-card">
             <div class="card-top">
-              <div class="kpi-title">Середній чек</div>
+              <div class="kpi-title">Серед. Чек</div>
               <div id="mainAvgDelta" class="delta-badge delta-pos">▲ +2.6%</div>
             </div>
             <div id="mainAvgVal" class="kpi-secondary-value">0 ₴</div>
@@ -762,20 +802,20 @@
           <div id="mainPayList"></div>
         </div>
 
-        <!-- Table -->
+        <!-- Table / Matrix (collapsed by groups on "Усі заклади (34)") -->
         <div class="panel-card">
           <div class="section-header">
-            <div class="section-title">Заклади (за виручкою)</div>
-            <div class="section-subtitle">натисніть на рядок для переходу в картку закладу</div>
+            <div class="section-title">Таблиця закладів (рейтинг мережі)</div>
+            <div id="tableSubtitle" class="section-subtitle">натисніть на групу для розгортання або на заклад для картки</div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Заклад / Група</th>
+                  <th id="tblFirstColHeader">Група / Заклад</th>
                   <th>Виручка</th>
                   <th>Гості</th>
-                  <th>Сер чек</th>
+                  <th>Сер. Чек</th>
                   <th id="tblDeltaHeader">Δ%</th>
                 </tr>
               </thead>
@@ -791,7 +831,7 @@
           <button id="backBtn" class="back-btn" type="button">← Назад</button>
           <div class="venue-header-info">
             <div id="detailVenueName" class="venue-header-name">101 Kuvshin</div>
-            <div id="detailGroupName" class="venue-header-group">LFC</div>
+            <div id="detailGroupName" class="venue-header-group">LF</div>
           </div>
         </div>
 
@@ -832,7 +872,7 @@
           </div>
           <div class="kpi-secondary-card">
             <div class="card-top">
-              <div class="kpi-title">Середній чек</div>
+              <div class="kpi-title">Серед. Чек</div>
               <div id="detAvgDelta" class="delta-badge delta-pos">▲ +0%</div>
             </div>
             <div id="detAvgVal" class="kpi-secondary-value">0 ₴</div>
@@ -869,10 +909,16 @@
   </div>
 
   <script>
+    // Reference anchor date: Thursday, 31.12.2026
+    const CURRENT_DAY = 31;
+    const CURRENT_MONTH_IDX = 11; // 0-based: December
+    const WEEKDAY_LABELS_UA = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+    const MONTH_LABELS_UA = ["Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер", "Вер", "Жов", "Лис", "Гру"];
+
     // Exact 6 groups, 34 venues hierarchy
     const GROUPS = [
       {
-        name: "LFC",
+        name: "LF",
         venues: [
           "101 Kuvshin", "102 Bigoli", "103 Piccolino", "104 Vero Vero",
           "105 Vino e Cucina", "107 Хуторець на Дніпрі", "111 Catch",
@@ -884,7 +930,7 @@
         venues: ["201 DARNYTSA"]
       },
       {
-        name: "FC VESNA",
+        name: "LFC VESNA",
         venues: [
           "202_1_Мішина С", "202_10_Печерськ", "202_11_Мішина С_MM",
           "202_14_МІРУМ", "202_16_Leonardo", "202_2_1 Мишина_В_ММ",
@@ -912,15 +958,15 @@
     const PERIOD_META = {
       today:     { label: "Сьогодні",         mult: 1,    baseLabel: "поп. тиждень", chartTitle: "Погодинна виручка", showLFL: true },
       yesterday: { label: "Вчора",            mult: 1.08, baseLabel: "поп. тиждень", chartTitle: "Погодинна виручка", showLFL: true },
-      week:      { label: "Поточний тиждень", mult: 6.4,  baseLabel: "поп. тиждень", chartTitle: "Виручка по днях",   showLFL: true },
-      month:     { label: "Поточний місяць",  mult: 27.5, baseLabel: "поп. місяць",  chartTitle: "Виручка по днях",   showLFL: true },
-      year:      { label: "Поточний рік",     mult: 328,  baseLabel: "поп. рік",     chartTitle: "Виручка по місяцях",showLFL: true },
+      week:      { label: "Поточний тиждень", mult: 4.0,  baseLabel: "поп. тиждень", chartTitle: "Виручка по днях",   showLFL: true },
+      month:     { label: "Поточний місяць",  mult: 31.0, baseLabel: "поп. місяць",  chartTitle: "Виручка по днях",   showLFL: true },
+      year:      { label: "Поточний рік",     mult: 365,  baseLabel: "поп. рік",     chartTitle: "Виручка по місяцях",showLFL: true },
       range:     { label: "Діапазон",         mult: 14.2, baseLabel: "",             chartTitle: "Виручка за період", showLFL: false }
     };
 
     let selectedEntity = "ALL"; // "ALL", "G:<name>", "V:<name>"
+    const expandedGroups = new Set(); // Collapsed by default on "Усі заклади (34)"
 
-    // Deterministic pseudo-random generator for stable demo numbers
     function hashStr(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -934,12 +980,11 @@
     GROUPS.forEach((g) => {
       g.venues.forEach((v) => {
         const s = hashStr(g.name + "|" + v);
-        const isPremium = g.name === "LFC" || g.name === "DM";
+        const isPremium = g.name === "LF" || g.name === "DM";
         const baseRev = isPremium ? 95000 + (s % 160000) : 32000 + (s % 75000);
         const avgCheck = isPremium ? 920 + (s % 680) : 340 + (s % 420);
         const guests = Math.max(15, Math.round(baseRev / avgCheck));
 
-        // Fixed forecast figures (independent of Period filter)
         const operPlan = Math.round((baseRev * 30.2) / 1000) * 1000;
         const annualBudget = Math.round((baseRev * 362) / 10000) * 10000;
         const dynForecast = Math.round((operPlan * (0.94 + ((s % 14) / 100))) / 1000) * 1000;
@@ -978,15 +1023,15 @@
 
     function getPeriodHintText(periodKey) {
       const df = fmtDateUA(document.getElementById("dateFrom").value || "2026-12-01");
-      const dt = fmtDateUA(document.getElementById("dateTo").value || "2026-12-30");
+      const dt = fmtDateUA(document.getElementById("dateTo").value || "2026-12-31");
       switch (periodKey) {
-        case "today":     return "Обрано · Сьогодні · 30.12.2026 · Ср";
-        case "yesterday": return "Обрано · Вчора · 29.12.2026 · Вт";
-        case "week":      return "Обрано · Поточний тиждень · 28.12.2026 – 30.12.2026";
-        case "month":     return "Обрано · Поточний місяць · 01.12.2026 – 30.12.2026";
-        case "year":      return "Обрано · Поточний рік · 01.01.2026 – 30.12.2026";
+        case "today":     return "Обрано · Сьогодні · 31.12.2026 · Чт";
+        case "yesterday": return "Обрано · Вчора · 30.12.2026 · Ср";
+        case "week":      return "Обрано · Поточний тиждень · 28.12.2026 – 31.12.2026";
+        case "month":     return "Обрано · Поточний місяць · 01.12.2026 – 31.12.2026";
+        case "year":      return "Обрано · Поточний рік · 01.01.2026 – 31.12.2026";
         case "range":     return `Обрано · Діапазон · ${df} – ${dt}`;
-        default:          return "Обрано · Сьогодні · 30.12.2026 · Ср";
+        default:          return "Обрано · Сьогодні · 31.12.2026 · Чт";
       }
     }
 
@@ -1044,7 +1089,6 @@
         rev += r; prevRev += pr;
         guests += g; prevGuests += pg;
 
-        // Categories
         const bQ = Math.max(1, Math.round(0.4 * mult * (1 + (v.seed % 3))));
         const bS = Math.round(r * (0.06 + (v.seed % 5) / 100));
         banqQty += bQ; banqSum += bS; banqPrev += Math.round(bS / (0.88 + (pHash % 24) / 100));
@@ -1064,7 +1108,6 @@
         const kdQ = Math.max(1, Math.round(g * 0.08));
         kidsQty += kdQ; kidsPrev += Math.round(kdQ / (0.91 + (pHash % 19) / 100));
 
-        // Payments
         payTotals["Visa"] += Math.round(r * 0.36);
         payTotals["Картка"] += Math.round(r * 0.31);
         payTotals["Готівка"] += Math.round(r * 0.21);
@@ -1155,22 +1198,66 @@
         legEl.classList.add("hidden");
       }
 
-      const labels = (periodKey === "today" || periodKey === "yesterday")
-        ? ["09", "11", "13", "15", "17", "19", "21", "23"]
-        : (periodKey === "year"
-            ? ["Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер"]
-            : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"]);
+      let pointsCount = 8;
+      let tickIndices = [];
+      let tickLabels = {};
+      let weights = [0.4, 0.7, 1.15, 0.95, 1.05, 1.55, 1.4, 0.8];
 
-      const weights = [0.4, 0.7, 1.15, 0.95, 1.05, 1.55, 1.4, 0.8];
-      const factPts = labels.map((_, i) => Math.round((agg.rev / labels.length) * weights[i % weights.length]));
-      const prevPts = labels.map((_, i) => Math.round((agg.prevRev / labels.length) * weights[(i + 1) % weights.length]));
+      if (periodKey === "today" || periodKey === "yesterday") {
+        const hrs = ["09", "11", "13", "15", "17", "19", "21", "23"];
+        pointsCount = hrs.length;
+        hrs.forEach((h, i) => { tickIndices.push(i); tickLabels[i] = h; });
+      } else if (periodKey === "week") {
+        // 31.12.2026 is Thursday -> Mon..Thu (4 days)
+        const days = WEEKDAY_LABELS_UA.slice(0, 4);
+        pointsCount = days.length;
+        days.forEach((d, i) => { tickIndices.push(i); tickLabels[i] = d; });
+        weights = [0.85, 0.95, 1.05, 1.15];
+      } else if (periodKey === "month") {
+        // Every day 01..31 up to 31.12.2026; X labels every 5th day + current day 31
+        pointsCount = CURRENT_DAY;
+        weights = [];
+        for (let d = 1; d <= CURRENT_DAY; d++) {
+          const dow = (d + 0) % 7; // 1 Dec 2026 = Tue -> rough weekend lift
+          const isWeekend = (dow === 5 || dow === 6);
+          weights.push(isWeekend ? 1.38 : 0.92 + ((d % 4) * 0.05));
+          if (d === 1 || d % 5 === 0 || d === CURRENT_DAY) {
+            const idx = d - 1;
+            tickIndices.push(idx);
+            tickLabels[idx] = String(d).padStart(2, "0");
+          }
+        }
+      } else if (periodKey === "year") {
+        // Jan..Dec (0..CURRENT_MONTH_IDX)
+        const months = MONTH_LABELS_UA.slice(0, CURRENT_MONTH_IDX + 1);
+        pointsCount = months.length;
+        weights = [0.78, 0.82, 0.90, 0.95, 1.02, 1.08, 1.12, 1.15, 1.04, 1.06, 1.00, 1.32];
+        months.forEach((m, i) => {
+          if (i % 2 === 0 || i === months.length - 1) {
+            tickIndices.push(i);
+            tickLabels[i] = m;
+          }
+        });
+      } else {
+        // range
+        const days = WEEKDAY_LABELS_UA;
+        pointsCount = days.length;
+        days.forEach((d, i) => { tickIndices.push(i); tickLabels[i] = d; });
+      }
+
+      const wSum = weights.reduce((a, b) => a + b, 0) || 1;
+      const factPts = weights.map(wt => Math.round(agg.rev * (wt / wSum)));
+      const prevPts = weights.map((wt, i) => {
+        const shiftedWt = weights[(i + 1) % weights.length];
+        return Math.round(agg.prevRev * (shiftedWt / wSum));
+      });
 
       const maxVal = Math.max(...factPts, ...(pm.showLFL ? prevPts : [0]), 1) * 1.12;
       const w = 330, h = 135, padL = 6, padR = 6, padT = 10, padB = 22;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
-      const xPos = i => padL + (i / (labels.length - 1)) * plotW;
+      const xPos = i => pointsCount === 1 ? padL + plotW / 2 : padL + (i / (pointsCount - 1)) * plotW;
       const yPos = v => padT + plotH - (v / maxVal) * plotH;
 
       const factPath = factPts.map((v, i) => `${i === 0 ? "M" : "L"}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
@@ -1181,19 +1268,20 @@
         return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#F0F1F3" stroke-width="1"/>`;
       }).join("");
 
-      const xLabels = labels.map((lbl, i) =>
-        `<text x="${xPos(i).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9.5" fill="#6C757D">${lbl}</text>`
+      const xLabels = tickIndices.map(i =>
+        `<text x="${xPos(i).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9.5" fill="#6C757D">${tickLabels[i]}</text>`
       ).join("");
 
+      const dotRadius = periodKey === "month" ? 1.8 : 2.8;
       const dots = factPts.map((v, i) =>
-        `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="2.8" fill="#871954"/>`
+        `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="${dotRadius}" fill="#871954"/>`
       ).join("");
 
       document.getElementById("chartContainer").innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" xmlns="http://www.w3.org/2000/svg">
           ${gridLines}
-          ${pm.showLFL ? `<path d="${prevPath}" fill="none" stroke="#9AA0A6" stroke-width="1.8" stroke-dasharray="4,3"/>` : ""}
-          <path d="${factPath}" fill="none" stroke="#871954" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          ${pm.showLFL ? `<path d="${prevPath}" fill="none" stroke="#9AA0A6" stroke-width="1.6" stroke-dasharray="4,3"/>` : ""}
+          <path d="${factPath}" fill="none" stroke="#871954" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
           ${dots}
           ${xLabels}
         </svg>
@@ -1227,31 +1315,98 @@
       renderChart(agg, periodKey);
       renderPayments("mainPayList", agg.payments);
 
-      // Table DESC by revenue
-      const rows = venues.map(v => {
-        const a = computeAggregate([v], periodKey);
-        return { venue: v, ...a };
-      }).sort((a, b) => b.rev - a.rev);
-
-      document.getElementById("tblDeltaHeader").textContent = pm.showLFL ? `Δ%` : "—";
+      document.getElementById("tblDeltaHeader").textContent = pm.showLFL ? "Δ%" : "—";
       const tbody = document.getElementById("venueTableBody");
-      tbody.innerHTML = rows.map(r => {
-        const deltaCell = pm.showLFL
-          ? `<td class="${r.revDelta >= 0 ? "tbl-delta-pos" : "tbl-delta-neg"}">${r.revDelta >= 0 ? "+" : ""}${r.revDelta.toFixed(1)}%</td>`
-          : `<td style="color:#9AA0A6">—</td>`;
-        return `
-          <tr class="venue-row" data-venue="${r.venue.name.replace(/"/g, "&quot;")}">
-            <td>
-              <span class="tbl-name" title="${r.venue.name}">${r.venue.name}</span>
-              <span class="tbl-group">${r.venue.group}</span>
-            </td>
-            <td style="font-weight:700">${fmtShort(r.rev)} ₴</td>
-            <td>${fmtNum(r.guests)}</td>
-            <td>${fmtNum(r.avg)} ₴</td>
-            ${deltaCell}
-          </tr>
-        `;
-      }).join("");
+
+      if (selectedEntity === "ALL") {
+        // Matrix collapsed by 6 groups on "Усі заклади (34)"
+        document.getElementById("tblFirstColHeader").textContent = "Група (згорнуто)";
+        document.getElementById("tableSubtitle").textContent = "натисніть на групу для розгортання або на заклад для картки";
+
+        const groupRows = GROUPS.map(g => {
+          const gVenues = ALL_VENUES.filter(v => v.group === g.name);
+          const gAgg = computeAggregate(gVenues, periodKey);
+          const venueRows = gVenues.map(v => ({ venue: v, ...computeAggregate([v], periodKey) }))
+            .sort((a, b) => b.rev - a.rev);
+          return { group: g.name, count: g.venues.length, agg: gAgg, venueRows };
+        }).sort((a, b) => b.agg.rev - a.agg.rev);
+
+        const htmlParts = [];
+        groupRows.forEach(gr => {
+          const isExpanded = expandedGroups.has(gr.group);
+          const dPct = gr.agg.revDelta;
+          const deltaCell = pm.showLFL
+            ? `<td class="${dPct >= 0 ? "tbl-delta-pos" : "tbl-delta-neg"}">${dPct >= 0 ? "+" : ""}${dPct.toFixed(1)}%</td>`
+            : `<td style="color:#9AA0A6">—</td>`;
+
+          htmlParts.push(`
+            <tr class="group-row" data-group="${gr.group}">
+              <td>
+                <span class="expand-caret">${isExpanded ? "▾" : "▸"}</span>
+                <span class="tbl-name">${gr.group} (${gr.count})</span>
+              </td>
+              <td style="font-weight:700">${fmtShort(gr.agg.rev)} ₴</td>
+              <td>${fmtNum(gr.agg.guests)}</td>
+              <td>${fmtNum(gr.agg.avg)} ₴</td>
+              ${deltaCell}
+            </tr>
+          `);
+
+          if (isExpanded) {
+            gr.venueRows.forEach(r => {
+              const vDelta = pm.showLFL
+                ? `<td class="${r.revDelta >= 0 ? "tbl-delta-pos" : "tbl-delta-neg"}">${r.revDelta >= 0 ? "+" : ""}${r.revDelta.toFixed(1)}%</td>`
+                : `<td style="color:#9AA0A6">—</td>`;
+              htmlParts.push(`
+                <tr class="venue-row" data-venue="${r.venue.name.replace(/"/g, "&quot;")}">
+                  <td>
+                    <span class="tbl-name" title="${r.venue.name}">${r.venue.name}</span>
+                  </td>
+                  <td style="font-weight:600">${fmtShort(r.rev)} ₴</td>
+                  <td>${fmtNum(r.guests)}</td>
+                  <td>${fmtNum(r.avg)} ₴</td>
+                  ${vDelta}
+                </tr>
+              `);
+            });
+          }
+        });
+
+        tbody.innerHTML = htmlParts.join("");
+
+        tbody.querySelectorAll("tr.group-row").forEach(tr => {
+          tr.addEventListener("click", () => {
+            const gName = tr.getAttribute("data-group");
+            if (expandedGroups.has(gName)) expandedGroups.delete(gName);
+            else expandedGroups.add(gName);
+            renderMain();
+          });
+        });
+      } else {
+        document.getElementById("tblFirstColHeader").textContent = "Заклад / Група";
+        document.getElementById("tableSubtitle").textContent = "натисніть на рядок для переходу в картку закладу";
+
+        const rows = venues.map(v => ({ venue: v, ...computeAggregate([v], periodKey) }))
+          .sort((a, b) => b.rev - a.rev);
+
+        tbody.innerHTML = rows.map(r => {
+          const deltaCell = pm.showLFL
+            ? `<td class="${r.revDelta >= 0 ? "tbl-delta-pos" : "tbl-delta-neg"}">${r.revDelta >= 0 ? "+" : ""}${r.revDelta.toFixed(1)}%</td>`
+            : `<td style="color:#9AA0A6">—</td>`;
+          return `
+            <tr class="venue-row" data-venue="${r.venue.name.replace(/"/g, "&quot;")}">
+              <td>
+                <span class="tbl-name" title="${r.venue.name}">${r.venue.name}</span>
+                <span class="tbl-group">${r.venue.group}</span>
+              </td>
+              <td style="font-weight:700">${fmtShort(r.rev)} ₴</td>
+              <td>${fmtNum(r.guests)}</td>
+              <td>${fmtNum(r.avg)} ₴</td>
+              ${deltaCell}
+            </tr>
+          `;
+        }).join("");
+      }
 
       tbody.querySelectorAll("tr.venue-row").forEach(tr => {
         tr.addEventListener("click", () => {
@@ -1297,7 +1452,6 @@
       renderCategories("detCatGrid", agg.categories, periodKey);
       renderPayments("detPayList", agg.payments);
 
-      // Fixed Forecast block: raw figures only, NO % / Δ%, NO period reactivity
       const f = currentDetailVenue.forecast;
       document.getElementById("detForecastList").innerHTML = `
         <div class="forecast-row">
@@ -1315,7 +1469,6 @@
       `;
     }
 
-    // Custom Entity Dropdown with bold "Уся група"
     function updateEntitySelectionUI() {
       const trigger = document.getElementById("entityTrigger");
       if (selectedEntity === "ALL") {
@@ -1337,11 +1490,11 @@
       const menu = document.getElementById("entityMenu");
       const parts = [];
 
-      parts.push(`<button type="button" class="dd-option selected" data-val="ALL"><strong>Усі заклади (34)</strong></button>`);
+      parts.push(`<button type="button" class="dd-option dd-group-all selected" data-val="ALL">Усі заклади (34)</button>`);
 
       GROUPS.forEach(g => {
         parts.push(`<div class="dd-group-header">${g.name} (${g.venues.length})</div>`);
-        parts.push(`<button type="button" class="dd-option dd-group-all" data-val="G:${g.name}"><strong>Уся група</strong> ${g.name} (${g.venues.length})</button>`);
+        parts.push(`<button type="button" class="dd-option dd-group-all" data-val="G:${g.name}">Уся група ${g.name} (${g.venues.length})</button>`);
         g.venues.forEach(v => {
           parts.push(`<button type="button" class="dd-option dd-venue" data-val="V:${v.replace(/"/g, "&quot;")}">${v}</button>`);
         });
@@ -1376,8 +1529,9 @@
     function resetAllFilters() {
       document.getElementById("periodFilter").value = "today";
       selectedEntity = "ALL";
+      expandedGroups.clear();
       document.getElementById("dateFrom").value = "2026-12-01";
-      document.getElementById("dateTo").value = "2026-12-30";
+      document.getElementById("dateTo").value = "2026-12-31";
       updateEntitySelectionUI();
       renderMain();
     }
