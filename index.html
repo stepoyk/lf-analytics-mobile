@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LF analytics — Мобільний прототип (390×844)</title>
+  <style>
+    :root {
+      --bg-page: #F2F3F5;
+      --bg-app: #FFFFFF;
+      --bg-kpi-primary: #F9F2F6;
+      --accent: #871954;
+      --accent-soft: #F3E4EC;
+      --text-main: #1F2429;
+      --text-muted: #6C757D;
+      --border-neutral: #EAEAEA;
+      --pos: #15803D;
+      --pos-bg: #ECFDF5;
+      --neg: #B91C1C;
+      --neg-bg: #FEF2F2;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 16px 8px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .phone-frame {
+      width: 390px;
+      min-height: 844px;
+      background: var(--bg-app);
+      border-radius: 28px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+      border: 6px solid #1E2022;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .app-content {
+      padding: 14px 14px 24px;
+      overflow-y: auto;
+      max-height: 832px;
+      scrollbar-width: thin;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-neutral);
+      margin-bottom: 8px;
+      min-height: 36px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 22px;
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    /* Reset button (progressive disclosure) */
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-kpi-primary);
+      color: var(--accent);
+      border: 1px solid #E5CEDB;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .reset-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .reset-btn.hidden {
+      display: none !important;
+    }
+
+    /* Context hint row under header */
+    .period-hint-bar {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-kpi-primary);
+      color: var(--accent);
+      border: 1px solid #E5CEDB;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .venue-header-info {
+      text-align: right;
+    }
+
+    .venue-header-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .venue-header-group {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Filters */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-group {
+      position: relative;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .filter-select, .date-input {
+      width: 100%;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: #FFFFFF;
+      border: 1px solid #D6D8DC;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .filter-select:focus, .date-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Custom Entity Dropdown (supports bold "Уся група") */
+    .custom-dropdown {
+      position: relative;
+      width: 100%;
+    }
+
+    .dropdown-trigger {
+      width: 100%;
+      padding: 7px 26px 7px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: #FFFFFF;
+      border: 1px solid #D6D8DC;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+    }
+
+    .dropdown-trigger::after {
+      content: "▾";
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .dropdown-trigger.open {
+      border-color: var(--accent);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      width: 240px;
+      max-height: 310px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid #D6D8DC;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+      z-index: 100;
+      display: none;
+      padding: 4px 0;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dd-group-header {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 8px 10px 3px;
+      background: #FAFAFB;
+      border-top: 1px solid #F0F1F3;
+      margin-top: 2px;
+    }
+
+    .dd-option {
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 6.5px 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: block;
+      line-height: 1.3;
+    }
+
+    .dd-option:hover {
+      background: var(--bg-kpi-primary);
+    }
+
+    .dd-option.selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .dd-option.dd-group-all {
+      padding-left: 10px;
+    }
+
+    .dd-option.dd-venue {
+      padding-left: 18px;
+      font-size: 11.5px;
+    }
+
+    .dd-option strong {
+      font-weight: 700;
+    }
+
+    .date-range-row {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .date-range-row.visible {
+      display: grid;
+    }
+
+    /* Unified Card Top Row */
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .delta-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .delta-pos {
+      color: var(--pos);
+      background: var(--pos-bg);
+    }
+
+    .delta-neg {
+      color: var(--neg);
+      background: var(--neg-bg);
+    }
+
+    .delta-hidden {
+      display: none;
+    }
+
+    /* KPI 1 & KPI 2 */
+    .kpi-primary-card {
+      background: var(--bg-kpi-primary);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-secondary-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-neutral);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+
+    .kpi-primary-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .kpi-secondary-value {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .kpi-base {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      min-height: 14px;
+    }
+
+    /* Section Title */
+    .section-block {
+      margin-bottom: 12px;
+    }
+
+    .section-header {
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* Categories 2x2 + 1 */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-neutral);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+    }
+
+    .cat-card.full-width {
+      grid-column: span 2;
+    }
+
+    .cat-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .cat-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .cat-value .sep {
+      color: #B0B6BD;
+      font-weight: 400;
+      margin: 0 2px;
+    }
+
+    .cat-base {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Chart Card */
+    .panel-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-neutral);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-line-fact {
+      width: 12px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .legend-line-prev {
+      width: 12px;
+      height: 2px;
+      border-top: 2px dashed #9AA0A6;
+    }
+
+    /* Payment Breakdown */
+    .pay-row {
+      margin-bottom: 8px;
+    }
+
+    .pay-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pay-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 3px;
+    }
+
+    .pay-name {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .pay-vals {
+      color: var(--text-muted);
+    }
+
+    .pay-vals strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .pay-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #F1F3F5;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .pay-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th {
+      text-align: right;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid #DFE2E6;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    td {
+      text-align: right;
+      padding: 8px 4px;
+      border-bottom: 1px solid #F1F3F5;
+      white-space: nowrap;
+    }
+
+    tr.venue-row {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tr.venue-row:hover {
+      background: var(--bg-kpi-primary);
+    }
+
+    .tbl-name {
+      font-weight: 600;
+      color: var(--text-main);
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .tbl-group {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .tbl-delta-pos {
+      color: var(--pos);
+      font-weight: 700;
+    }
+
+    .tbl-delta-neg {
+      color: var(--neg);
+      font-weight: 700;
+    }
+
+    /* Forecast Block (Drill-through) */
+    .forecast-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .forecast-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #FAFAFB;
+      border: 1px solid var(--border-neutral);
+      border-radius: 10px;
+    }
+
+    .forecast-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .forecast-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hint-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="app-content">
+
+      <!-- ================= MAIN SCREEN ================= -->
+      <div id="mainView">
+        <div class="header">
+          <div class="brand">
+            <div class="brand-dot"></div>
+            <div class="brand-title">LF <span>analytics</span></div>
+          </div>
+          <button id="resetBtn" class="reset-btn hidden" type="button" title="Скинути до Сьогодні · Усі заклади (34)">↺ Скинути</button>
+        </div>
+
+        <!-- Context hint bar under header -->
+        <div id="periodHintBar" class="period-hint-bar">Обрано · Сьогодні · 30.12.2026 · Ср</div>
+
+        <!-- Filters -->
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label for="periodFilter">Період</label>
+            <select id="periodFilter" class="filter-select">
+              <option value="today" selected>Сьогодні</option>
+              <option value="yesterday">Вчора</option>
+              <option value="week">Поточний тиждень</option>
+              <option value="month">Поточний місяць</option>
+              <option value="year">Поточний рік</option>
+              <option value="range">Діапазон</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Група / Заклад</label>
+            <div id="entityDropdown" class="custom-dropdown">
+              <button id="entityTrigger" class="dropdown-trigger" type="button">Усі заклади (34)</button>
+              <div id="entityMenu" class="dropdown-menu"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="dateRangeRow" class="date-range-row">
+          <div>
+            <label for="dateFrom" style="display:block;font-size:10px;color:#6C757D;margin-bottom:3px;">З</label>
+            <input type="date" id="dateFrom" class="date-input" value="2026-12-01" />
+          </div>
+          <div>
+            <label for="dateTo" style="display:block;font-size:10px;color:#6C757D;margin-bottom:3px;">По</label>
+            <input type="date" id="dateTo" class="date-input" value="2026-12-30" />
+          </div>
+        </div>
+
+        <!-- KPI 1 -->
+        <div class="kpi-primary-card">
+          <div class="card-top">
+            <div class="kpi-title">Виручка</div>
+            <div id="mainRevDelta" class="delta-badge delta-pos">▲ +4.8%</div>
+          </div>
+          <div id="mainRevVal" class="kpi-primary-value">0 ₴</div>
+          <div id="mainRevBase" class="kpi-base">поп. тиждень: 0 ₴</div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="kpi-row">
+          <div class="kpi-secondary-card">
+            <div class="card-top">
+              <div class="kpi-title">Гості</div>
+              <div id="mainGuestsDelta" class="delta-badge delta-pos">▲ +2.1%</div>
+            </div>
+            <div id="mainGuestsVal" class="kpi-secondary-value">0</div>
+            <div id="mainGuestsBase" class="kpi-base">поп. тиждень: 0</div>
+          </div>
+          <div class="kpi-secondary-card">
+            <div class="card-top">
+              <div class="kpi-title">Середній чек</div>
+              <div id="mainAvgDelta" class="delta-badge delta-pos">▲ +2.6%</div>
+            </div>
+            <div id="mainAvgVal" class="kpi-secondary-value">0 ₴</div>
+            <div id="mainAvgBase" class="kpi-base">поп. тиждень: 0 ₴</div>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="section-block">
+          <div id="mainCatGrid" class="cat-grid"></div>
+        </div>
+
+        <!-- Dynamic Chart (Main screen only) -->
+        <div class="panel-card">
+          <div class="section-header">
+            <div id="chartTitle" class="section-title">Погодинна виручка</div>
+            <div id="chartSubtitle" class="section-subtitle">факт vs поп. тиждень</div>
+          </div>
+          <div id="chartContainer"></div>
+          <div id="chartLegend" class="chart-legend">
+            <div class="legend-item"><span class="legend-line-fact"></span> факт</div>
+            <div class="legend-item"><span class="legend-line-prev"></span> <span id="legendPrevLabel">поп. тиждень</span></div>
+          </div>
+        </div>
+
+        <!-- Payment Breakdown -->
+        <div class="panel-card">
+          <div class="section-header">
+            <div class="section-title">Структура оплат</div>
+          </div>
+          <div id="mainPayList"></div>
+        </div>
+
+        <!-- Table -->
+        <div class="panel-card">
+          <div class="section-header">
+            <div class="section-title">Заклади (за виручкою)</div>
+            <div class="section-subtitle">натисніть на рядок для переходу в картку закладу</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Заклад / Група</th>
+                  <th>Виручка</th>
+                  <th>Гості</th>
+                  <th>Сер чек</th>
+                  <th id="tblDeltaHeader">Δ%</th>
+                </tr>
+              </thead>
+              <tbody id="venueTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= DRILL-THROUGH VENUE VIEW ================= -->
+      <div id="detailView" class="hidden">
+        <div class="header">
+          <button id="backBtn" class="back-btn" type="button">← Назад</button>
+          <div class="venue-header-info">
+            <div id="detailVenueName" class="venue-header-name">101 Kuvshin</div>
+            <div id="detailGroupName" class="venue-header-group">LFC</div>
+          </div>
+        </div>
+
+        <!-- Synced Period indicator for detail view -->
+        <div class="filters-grid" style="grid-template-columns: 1fr;">
+          <div class="filter-group">
+            <label for="detailPeriodFilter">Період</label>
+            <select id="detailPeriodFilter" class="filter-select">
+              <option value="today">Сьогодні</option>
+              <option value="yesterday">Вчора</option>
+              <option value="week">Поточний тиждень</option>
+              <option value="month">Поточний місяць</option>
+              <option value="year">Поточний рік</option>
+              <option value="range">Діапазон</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI 1 -->
+        <div class="kpi-primary-card">
+          <div class="card-top">
+            <div class="kpi-title">Виручка</div>
+            <div id="detRevDelta" class="delta-badge delta-pos">▲ +0%</div>
+          </div>
+          <div id="detRevVal" class="kpi-primary-value">0 ₴</div>
+          <div id="detRevBase" class="kpi-base">поп. тиждень: 0 ₴</div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="kpi-row">
+          <div class="kpi-secondary-card">
+            <div class="card-top">
+              <div class="kpi-title">Гості</div>
+              <div id="detGuestsDelta" class="delta-badge delta-pos">▲ +0%</div>
+            </div>
+            <div id="detGuestsVal" class="kpi-secondary-value">0</div>
+            <div id="detGuestsBase" class="kpi-base">поп. тиждень: 0</div>
+          </div>
+          <div class="kpi-secondary-card">
+            <div class="card-top">
+              <div class="kpi-title">Середній чек</div>
+              <div id="detAvgDelta" class="delta-badge delta-pos">▲ +0%</div>
+            </div>
+            <div id="detAvgVal" class="kpi-secondary-value">0 ₴</div>
+            <div id="detAvgBase" class="kpi-base">поп. тиждень: 0 ₴</div>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="section-block">
+          <div id="detCatGrid" class="cat-grid"></div>
+        </div>
+
+        <!-- NO Dynamic Chart here per finalized spec -->
+
+        <!-- Payment Breakdown -->
+        <div class="panel-card">
+          <div class="section-header">
+            <div class="section-title">Структура оплат</div>
+          </div>
+          <div id="detPayList"></div>
+        </div>
+
+        <!-- Forecast Block (fixed raw figures, non-reactive to period filter) -->
+        <div class="panel-card">
+          <div class="section-header">
+            <div class="section-title">Прогноз</div>
+          </div>
+          <div id="detForecastList" class="forecast-grid"></div>
+          <div class="hint-note">Фіксовані значення закладу (не залежать від фільтра періоду)</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Exact 6 groups, 34 venues hierarchy
+    const GROUPS = [
+      {
+        name: "LFC",
+        venues: [
+          "101 Kuvshin", "102 Bigoli", "103 Piccolino", "104 Vero Vero",
+          "105 Vino e Cucina", "107 Хуторець на Дніпрі", "111 Catch",
+          "601_MG", "603_Rene", "605_Сяєво"
+        ]
+      },
+      {
+        name: "LFC PROM",
+        venues: ["201 DARNYTSA"]
+      },
+      {
+        name: "FC VESNA",
+        venues: [
+          "202_1_Мішина С", "202_10_Печерськ", "202_11_Мішина С_MM",
+          "202_14_МІРУМ", "202_16_Leonardo", "202_2_1 Мишина_В_ММ",
+          "202_2_Мішина В", "202_3_Позняки", "202_31_Позняки_MM",
+          "202_41_Татарка_MM", "202_6_Оболонь", "202_8_Русановка", "BMW_63"
+        ]
+      },
+      {
+        name: "KFM",
+        venues: [
+          "212 Origins", "216 Malva", "221 Spilka",
+          "223 Cooper", "229 KISU", "230 Tachinomi"
+        ]
+      },
+      {
+        name: "KFM REST",
+        venues: ["225 Molodist"]
+      },
+      {
+        name: "DM",
+        venues: ["402 Тандыр", "403 Forrest", "404 Alfresco"]
+      }
+    ];
+
+    const PERIOD_META = {
+      today:     { label: "Сьогодні",         mult: 1,    baseLabel: "поп. тиждень", chartTitle: "Погодинна виручка", showLFL: true },
+      yesterday: { label: "Вчора",            mult: 1.08, baseLabel: "поп. тиждень", chartTitle: "Погодинна виручка", showLFL: true },
+      week:      { label: "Поточний тиждень", mult: 6.4,  baseLabel: "поп. тиждень", chartTitle: "Виручка по днях",   showLFL: true },
+      month:     { label: "Поточний місяць",  mult: 27.5, baseLabel: "поп. місяць",  chartTitle: "Виручка по днях",   showLFL: true },
+      year:      { label: "Поточний рік",     mult: 328,  baseLabel: "поп. рік",     chartTitle: "Виручка по місяцях",showLFL: true },
+      range:     { label: "Діапазон",         mult: 14.2, baseLabel: "",             chartTitle: "Виручка за період", showLFL: false }
+    };
+
+    let selectedEntity = "ALL"; // "ALL", "G:<name>", "V:<name>"
+
+    // Deterministic pseudo-random generator for stable demo numbers
+    function hashStr(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    const ALL_VENUES = [];
+    GROUPS.forEach((g) => {
+      g.venues.forEach((v) => {
+        const s = hashStr(g.name + "|" + v);
+        const isPremium = g.name === "LFC" || g.name === "DM";
+        const baseRev = isPremium ? 95000 + (s % 160000) : 32000 + (s % 75000);
+        const avgCheck = isPremium ? 920 + (s % 680) : 340 + (s % 420);
+        const guests = Math.max(15, Math.round(baseRev / avgCheck));
+
+        // Fixed forecast figures (independent of Period filter)
+        const operPlan = Math.round((baseRev * 30.2) / 1000) * 1000;
+        const annualBudget = Math.round((baseRev * 362) / 10000) * 10000;
+        const dynForecast = Math.round((operPlan * (0.94 + ((s % 14) / 100))) / 1000) * 1000;
+
+        ALL_VENUES.push({
+          group: g.name,
+          name: v,
+          seed: s,
+          baseRev,
+          guests,
+          avgCheck,
+          forecast: { operPlan, annualBudget, dynForecast }
+        });
+      });
+    });
+
+    function fmtNum(n) {
+      return Math.round(n).toLocaleString("uk-UA");
+    }
+
+    function fmtCur(n) {
+      return fmtNum(n) + " ₴";
+    }
+
+    function fmtShort(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(".", ",") + " млн";
+      if (n >= 10000) return Math.round(n / 1000) + "k";
+      return fmtNum(n);
+    }
+
+    function fmtDateUA(isoStr) {
+      if (!isoStr || !isoStr.includes("-")) return isoStr;
+      const [y, m, d] = isoStr.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function getPeriodHintText(periodKey) {
+      const df = fmtDateUA(document.getElementById("dateFrom").value || "2026-12-01");
+      const dt = fmtDateUA(document.getElementById("dateTo").value || "2026-12-30");
+      switch (periodKey) {
+        case "today":     return "Обрано · Сьогодні · 30.12.2026 · Ср";
+        case "yesterday": return "Обрано · Вчора · 29.12.2026 · Вт";
+        case "week":      return "Обрано · Поточний тиждень · 28.12.2026 – 30.12.2026";
+        case "month":     return "Обрано · Поточний місяць · 01.12.2026 – 30.12.2026";
+        case "year":      return "Обрано · Поточний рік · 01.01.2026 – 30.12.2026";
+        case "range":     return `Обрано · Діапазон · ${df} – ${dt}`;
+        default:          return "Обрано · Сьогодні · 30.12.2026 · Ср";
+      }
+    }
+
+    function updateResetVisibility() {
+      const periodKey = document.getElementById("periodFilter").value;
+      const isDefault = (periodKey === "today" && selectedEntity === "ALL");
+      document.getElementById("resetBtn").classList.toggle("hidden", isDefault);
+    }
+
+    function setDeltaBadge(el, pct, show) {
+      if (!show) {
+        el.className = "delta-badge delta-hidden";
+        el.textContent = "";
+        return;
+      }
+      const isPos = pct >= 0;
+      el.className = "delta-badge " + (isPos ? "delta-pos" : "delta-neg");
+      el.textContent = (isPos ? "▲ +" : "▼ ") + Math.abs(pct).toFixed(1) + "%";
+    }
+
+    function getFilteredVenues(filterVal) {
+      if (filterVal === "ALL") return ALL_VENUES;
+      if (filterVal.startsWith("G:")) {
+        const gName = filterVal.slice(2);
+        return ALL_VENUES.filter(v => v.group === gName);
+      }
+      if (filterVal.startsWith("V:")) {
+        const vName = filterVal.slice(2);
+        return ALL_VENUES.filter(v => v.name === vName);
+      }
+      return ALL_VENUES;
+    }
+
+    function computeAggregate(venues, periodKey) {
+      const pm = PERIOD_META[periodKey];
+      const mult = pm.mult;
+
+      let rev = 0, prevRev = 0, guests = 0, prevGuests = 0;
+      let banqQty = 0, banqSum = 0, banqPrev = 0;
+      let delivQty = 0, delivSum = 0, delivPrev = 0;
+      let takeQty = 0, takeSum = 0, takePrev = 0;
+      let brkQty = 0, brkSum = 0, brkPrev = 0;
+      let kidsQty = 0, kidsPrev = 0;
+
+      const payTotals = { Visa: 0, "Картка": 0, "Готівка": 0, "Готівка*": 0, "Сертифікат": 0 };
+
+      venues.forEach(v => {
+        const pHash = hashStr(v.name + "|" + periodKey);
+        const factor = mult * (0.94 + ((pHash % 13) / 100));
+        const r = Math.round(v.baseRev * factor);
+        const g = Math.round(v.guests * factor * (0.97 + ((pHash % 7) / 100)));
+        const pr = Math.round(r / (0.91 + ((pHash % 19) / 100)));
+        const pg = Math.round(g / (0.93 + ((pHash % 15) / 100)));
+
+        rev += r; prevRev += pr;
+        guests += g; prevGuests += pg;
+
+        // Categories
+        const bQ = Math.max(1, Math.round(0.4 * mult * (1 + (v.seed % 3))));
+        const bS = Math.round(r * (0.06 + (v.seed % 5) / 100));
+        banqQty += bQ; banqSum += bS; banqPrev += Math.round(bS / (0.88 + (pHash % 24) / 100));
+
+        const dQ = Math.max(1, Math.round(g * 0.11));
+        const dS = Math.round(r * (0.08 + (v.seed % 4) / 100));
+        delivQty += dQ; delivSum += dS; delivPrev += Math.round(dS / (0.92 + (pHash % 18) / 100));
+
+        const tQ = Math.max(1, Math.round(g * 0.06));
+        const tS = Math.round(r * (0.04 + (v.seed % 3) / 100));
+        takeQty += tQ; takeSum += tS; takePrev += Math.round(tS / (0.90 + (pHash % 20) / 100));
+
+        const kQ = Math.max(1, Math.round(g * 0.09));
+        const kS = Math.round(r * (0.05 + (v.seed % 3) / 100));
+        brkQty += kQ; brkSum += kS; brkPrev += Math.round(kS / (0.94 + (pHash % 14) / 100));
+
+        const kdQ = Math.max(1, Math.round(g * 0.08));
+        kidsQty += kdQ; kidsPrev += Math.round(kdQ / (0.91 + (pHash % 19) / 100));
+
+        // Payments
+        payTotals["Visa"] += Math.round(r * 0.36);
+        payTotals["Картка"] += Math.round(r * 0.31);
+        payTotals["Готівка"] += Math.round(r * 0.21);
+        payTotals["Готівка*"] += Math.round(r * 0.09);
+        payTotals["Сертифікат"] += Math.max(0, r - Math.round(r * 0.97));
+      });
+
+      const avg = guests > 0 ? rev / guests : 0;
+      const prevAvg = prevGuests > 0 ? prevRev / prevGuests : 0;
+
+      const payments = Object.entries(payTotals)
+        .map(([name, sum]) => ({ name, sum, pct: rev > 0 ? (sum / rev) * 100 : 0 }))
+        .sort((a, b) => b.pct - a.pct);
+
+      return {
+        rev, prevRev, revDelta: prevRev > 0 ? ((rev - prevRev) / prevRev) * 100 : 0,
+        guests, prevGuests, guestsDelta: prevGuests > 0 ? ((guests - prevGuests) / prevGuests) * 100 : 0,
+        avg, prevAvg, avgDelta: prevAvg > 0 ? ((avg - prevAvg) / prevAvg) * 100 : 0,
+        categories: [
+          { title: "Банкети", qty: banqQty, sum: banqSum, prev: banqPrev, isQtyOnly: false },
+          { title: "Доставка", qty: delivQty, sum: delivSum, prev: delivPrev, isQtyOnly: false },
+          { title: "На виніс", qty: takeQty, sum: takeSum, prev: takePrev, isQtyOnly: false },
+          { title: "Сніданки", qty: brkQty, sum: brkSum, prev: brkPrev, isQtyOnly: false },
+          { title: "Діти", qty: kidsQty, sum: null, prev: kidsPrev, isQtyOnly: true }
+        ],
+        payments
+      };
+    }
+
+    function renderCategories(containerId, categories, periodKey) {
+      const pm = PERIOD_META[periodKey];
+      const el = document.getElementById(containerId);
+      el.innerHTML = categories.map(c => {
+        const current = c.isQtyOnly ? c.qty : c.sum;
+        const delta = c.prev > 0 ? ((current - c.prev) / c.prev) * 100 : 0;
+        const isPos = delta >= 0;
+        const badgeHtml = pm.showLFL
+          ? `<span class="delta-badge ${isPos ? "delta-pos" : "delta-neg"}">${isPos ? "▲ +" : "▼ "}${Math.abs(delta).toFixed(1)}%</span>`
+          : "";
+        const valHtml = c.isQtyOnly
+          ? `${fmtNum(c.qty)}`
+          : `${fmtNum(c.qty)}<span class="sep">/</span>${fmtShort(c.sum)} ₴`;
+        const baseHtml = pm.showLFL
+          ? `<div class="cat-base">${pm.baseLabel}: ${c.isQtyOnly ? fmtNum(c.prev) : fmtShort(c.prev) + " ₴"}</div>`
+          : "";
+
+        return `
+          <div class="cat-card ${c.isQtyOnly ? "full-width" : ""}">
+            <div class="card-top">
+              <div class="cat-title">${c.title}</div>
+              ${badgeHtml}
+            </div>
+            <div class="cat-value">${valHtml}</div>
+            ${baseHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPayments(containerId, payments) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = payments.map(p => `
+        <div class="pay-row">
+          <div class="pay-labels">
+            <span class="pay-name">${p.name}</span>
+            <span class="pay-vals"><strong>${p.pct.toFixed(1)}%</strong> · ${fmtShort(p.sum)} ₴</span>
+          </div>
+          <div class="pay-bar-bg">
+            <div class="pay-bar-fill" style="width:${Math.min(100, p.pct).toFixed(1)}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderChart(agg, periodKey) {
+      const pm = PERIOD_META[periodKey];
+      document.getElementById("chartTitle").textContent = pm.chartTitle;
+      const subEl = document.getElementById("chartSubtitle");
+      const legEl = document.getElementById("chartLegend");
+
+      if (pm.showLFL) {
+        subEl.textContent = "факт vs " + pm.baseLabel;
+        subEl.classList.remove("hidden");
+        legEl.classList.remove("hidden");
+        document.getElementById("legendPrevLabel").textContent = pm.baseLabel;
+      } else {
+        subEl.classList.add("hidden");
+        legEl.classList.add("hidden");
+      }
+
+      const labels = (periodKey === "today" || periodKey === "yesterday")
+        ? ["09", "11", "13", "15", "17", "19", "21", "23"]
+        : (periodKey === "year"
+            ? ["Січ", "Лют", "Бер", "Кві", "Тра", "Чер", "Лип", "Сер"]
+            : ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"]);
+
+      const weights = [0.4, 0.7, 1.15, 0.95, 1.05, 1.55, 1.4, 0.8];
+      const factPts = labels.map((_, i) => Math.round((agg.rev / labels.length) * weights[i % weights.length]));
+      const prevPts = labels.map((_, i) => Math.round((agg.prevRev / labels.length) * weights[(i + 1) % weights.length]));
+
+      const maxVal = Math.max(...factPts, ...(pm.showLFL ? prevPts : [0]), 1) * 1.12;
+      const w = 330, h = 135, padL = 6, padR = 6, padT = 10, padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const xPos = i => padL + (i / (labels.length - 1)) * plotW;
+      const yPos = v => padT + plotH - (v / maxVal) * plotH;
+
+      const factPath = factPts.map((v, i) => `${i === 0 ? "M" : "L"}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+      const prevPath = prevPts.map((v, i) => `${i === 0 ? "M" : "L"}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+
+      const gridLines = [0.25, 0.5, 0.75, 1].map(f => {
+        const y = padT + plotH * (1 - f);
+        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#F0F1F3" stroke-width="1"/>`;
+      }).join("");
+
+      const xLabels = labels.map((lbl, i) =>
+        `<text x="${xPos(i).toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9.5" fill="#6C757D">${lbl}</text>`
+      ).join("");
+
+      const dots = factPts.map((v, i) =>
+        `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="2.8" fill="#871954"/>`
+      ).join("");
+
+      document.getElementById("chartContainer").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" xmlns="http://www.w3.org/2000/svg">
+          ${gridLines}
+          ${pm.showLFL ? `<path d="${prevPath}" fill="none" stroke="#9AA0A6" stroke-width="1.8" stroke-dasharray="4,3"/>` : ""}
+          <path d="${factPath}" fill="none" stroke="#871954" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          ${dots}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    function renderMain() {
+      const periodKey = document.getElementById("periodFilter").value;
+      const pm = PERIOD_META[periodKey];
+
+      document.getElementById("periodHintBar").textContent = getPeriodHintText(periodKey);
+      document.getElementById("dateRangeRow").classList.toggle("visible", periodKey === "range");
+      updateResetVisibility();
+
+      const venues = getFilteredVenues(selectedEntity);
+      const agg = computeAggregate(venues, periodKey);
+
+      document.getElementById("mainRevVal").textContent = fmtCur(agg.rev);
+      setDeltaBadge(document.getElementById("mainRevDelta"), agg.revDelta, pm.showLFL);
+      document.getElementById("mainRevBase").textContent = pm.showLFL ? `${pm.baseLabel}: ${fmtCur(agg.prevRev)}` : "";
+
+      document.getElementById("mainGuestsVal").textContent = fmtNum(agg.guests);
+      setDeltaBadge(document.getElementById("mainGuestsDelta"), agg.guestsDelta, pm.showLFL);
+      document.getElementById("mainGuestsBase").textContent = pm.showLFL ? `${pm.baseLabel}: ${fmtNum(agg.prevGuests)}` : "";
+
+      document.getElementById("mainAvgVal").textContent = fmtCur(agg.avg);
+      setDeltaBadge(document.getElementById("mainAvgDelta"), agg.avgDelta, pm.showLFL);
+      document.getElementById("mainAvgBase").textContent = pm.showLFL ? `${pm.baseLabel}: ${fmtCur(agg.prevAvg)}` : "";
+
+      renderCategories("mainCatGrid", agg.categories, periodKey);
+      renderChart(agg, periodKey);
+      renderPayments("mainPayList", agg.payments);
+
+      // Table DESC by revenue
+      const rows = venues.map(v => {
+        const a = computeAggregate([v], periodKey);
+        return { venue: v, ...a };
+      }).sort((a, b) => b.rev - a.rev);
+
+      document.getElementById("tblDeltaHeader").textContent = pm.showLFL ? `Δ%` : "—";
+      const tbody = document.getElementById("venueTableBody");
+      tbody.innerHTML = rows.map(r => {
+        const deltaCell = pm.showLFL
+          ? `<td class="${r.revDelta >= 0 ? "tbl-delta-pos" : "tbl-delta-neg"}">${r.revDelta >= 0 ? "+" : ""}${r.revDelta.toFixed(1)}%</td>`
+          : `<td style="color:#9AA0A6">—</td>`;
+        return `
+          <tr class="venue-row" data-venue="${r.venue.name.replace(/"/g, "&quot;")}">
+            <td>
+              <span class="tbl-name" title="${r.venue.name}">${r.venue.name}</span>
+              <span class="tbl-group">${r.venue.group}</span>
+            </td>
+            <td style="font-weight:700">${fmtShort(r.rev)} ₴</td>
+            <td>${fmtNum(r.guests)}</td>
+            <td>${fmtNum(r.avg)} ₴</td>
+            ${deltaCell}
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr.venue-row").forEach(tr => {
+        tr.addEventListener("click", () => {
+          openDetailView(tr.getAttribute("data-venue"));
+        });
+      });
+    }
+
+    let currentDetailVenue = null;
+
+    function openDetailView(venueName) {
+      currentDetailVenue = ALL_VENUES.find(v => v.name === venueName);
+      if (!currentDetailVenue) return;
+
+      document.getElementById("detailPeriodFilter").value = document.getElementById("periodFilter").value;
+      document.getElementById("mainView").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+      renderDetail();
+      document.querySelector(".app-content").scrollTop = 0;
+    }
+
+    function renderDetail() {
+      if (!currentDetailVenue) return;
+      const periodKey = document.getElementById("detailPeriodFilter").value;
+      const pm = PERIOD_META[periodKey];
+      const agg = computeAggregate([currentDetailVenue], periodKey);
+
+      document.getElementById("detailVenueName").textContent = currentDetailVenue.name;
+      document.getElementById("detailGroupName").textContent = currentDetailVenue.group;
+
+      document.getElementById("detRevVal").textContent = fmtCur(agg.rev);
+      setDeltaBadge(document.getElementById("detRevDelta"), agg.revDelta, pm.showLFL);
+      document.getElementById("detRevBase").textContent = pm.showLFL ? `${pm.baseLabel}: ${fmtCur(agg.prevRev)}` : "";
+
+      document.getElementById("detGuestsVal").textContent = fmtNum(agg.guests);
+      setDeltaBadge(document.getElementById("detGuestsDelta"), agg.guestsDelta, pm.showLFL);
+      document.getElementById("detGuestsBase").textContent = pm.showLFL ? `${pm.baseLabel}: ${fmtNum(agg.prevGuests)}` : "";
+
+      document.getElementById("detAvgVal").textContent = fmtCur(agg.avg);
+      setDeltaBadge(document.getElementById("detAvgDelta"), agg.avgDelta, pm.showLFL);
+      document.getElementById("detAvgBase").textContent = pm.showLFL ? `${pm.baseLabel}: ${fmtCur(agg.prevAvg)}` : "";
+
+      renderCategories("detCatGrid", agg.categories, periodKey);
+      renderPayments("detPayList", agg.payments);
+
+      // Fixed Forecast block: raw figures only, NO % / Δ%, NO period reactivity
+      const f = currentDetailVenue.forecast;
+      document.getElementById("detForecastList").innerHTML = `
+        <div class="forecast-row">
+          <span class="forecast-label">Опер. План</span>
+          <span class="forecast-val">${fmtCur(f.operPlan)}</span>
+        </div>
+        <div class="forecast-row">
+          <span class="forecast-label">Річний бюджет</span>
+          <span class="forecast-val">${fmtCur(f.annualBudget)}</span>
+        </div>
+        <div class="forecast-row">
+          <span class="forecast-label">Динамічний прогноз</span>
+          <span class="forecast-val">${fmtCur(f.dynForecast)}</span>
+        </div>
+      `;
+    }
+
+    // Custom Entity Dropdown with bold "Уся група"
+    function updateEntitySelectionUI() {
+      const trigger = document.getElementById("entityTrigger");
+      if (selectedEntity === "ALL") {
+        trigger.textContent = "Усі заклади (34)";
+      } else if (selectedEntity.startsWith("G:")) {
+        const gName = selectedEntity.slice(2);
+        const g = GROUPS.find(x => x.name === gName);
+        trigger.textContent = `Уся група ${gName} (${g ? g.venues.length : ""})`;
+      } else if (selectedEntity.startsWith("V:")) {
+        trigger.textContent = selectedEntity.slice(2);
+      }
+
+      document.querySelectorAll("#entityMenu .dd-option").forEach(btn => {
+        btn.classList.toggle("selected", btn.getAttribute("data-val") === selectedEntity);
+      });
+    }
+
+    function initEntityDropdown() {
+      const menu = document.getElementById("entityMenu");
+      const parts = [];
+
+      parts.push(`<button type="button" class="dd-option selected" data-val="ALL"><strong>Усі заклади (34)</strong></button>`);
+
+      GROUPS.forEach(g => {
+        parts.push(`<div class="dd-group-header">${g.name} (${g.venues.length})</div>`);
+        parts.push(`<button type="button" class="dd-option dd-group-all" data-val="G:${g.name}"><strong>Уся група</strong> ${g.name} (${g.venues.length})</button>`);
+        g.venues.forEach(v => {
+          parts.push(`<button type="button" class="dd-option dd-venue" data-val="V:${v.replace(/"/g, "&quot;")}">${v}</button>`);
+        });
+      });
+
+      menu.innerHTML = parts.join("");
+
+      const trigger = document.getElementById("entityTrigger");
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = menu.classList.toggle("open");
+        trigger.classList.toggle("open", isOpen);
+      });
+
+      menu.querySelectorAll(".dd-option").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedEntity = btn.getAttribute("data-val");
+          menu.classList.remove("open");
+          trigger.classList.remove("open");
+          updateEntitySelectionUI();
+          renderMain();
+        });
+      });
+
+      document.addEventListener("click", () => {
+        menu.classList.remove("open");
+        trigger.classList.remove("open");
+      });
+    }
+
+    function resetAllFilters() {
+      document.getElementById("periodFilter").value = "today";
+      selectedEntity = "ALL";
+      document.getElementById("dateFrom").value = "2026-12-01";
+      document.getElementById("dateTo").value = "2026-12-30";
+      updateEntitySelectionUI();
+      renderMain();
+    }
+
+    initEntityDropdown();
+    renderMain();
+
+    document.getElementById("periodFilter").addEventListener("change", renderMain);
+    document.getElementById("dateFrom").addEventListener("change", renderMain);
+    document.getElementById("dateTo").addEventListener("change", renderMain);
+    document.getElementById("resetBtn").addEventListener("click", resetAllFilters);
+
+    document.getElementById("detailPeriodFilter").addEventListener("change", (e) => {
+      document.getElementById("periodFilter").value = e.target.value;
+      renderDetail();
+    });
+    document.getElementById("backBtn").addEventListener("click", () => {
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("mainView").classList.remove("hidden");
+      renderMain();
+      document.querySelector(".app-content").scrollTop = 0;
+    });
+  </script>
+</body>
+</html>
